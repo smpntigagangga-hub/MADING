@@ -12,7 +12,7 @@ import {
   type User,
 } from 'firebase/auth';
 import { doc, serverTimestamp, writeBatch } from 'firebase/firestore';
-import type { AdminBootstrapPayload, RegisterPayload } from '@/src/types/auth';
+import type { AdminBootstrapPayload, ProposedRole, RegisterPayload } from '@/src/types/auth';
 import {
   FIELD_LIMITS,
   mapFirebaseAuthError,
@@ -100,6 +100,17 @@ export async function registerUserAccount(
     // Non-fatal
   }
 
+  // Pastikan token Auth sudah aktif di Firestore sebelum menulis batch
+  let authEmail = normalizedEmail;
+  try {
+    await createdUser.getIdToken(true);
+    if (createdUser.email) {
+      authEmail = createdUser.email;
+    }
+  } catch {
+    // lanjutkan dengan email ter-normalisasi
+  }
+
   // Tulis profil /users/{uid} dan klaim /usernames/{username} secara atomik
   try {
     const batch = writeBatch(db);
@@ -110,7 +121,7 @@ export async function registerUserAccount(
       uid: createdUser.uid,
       fullName: payload.fullName.trim().slice(0, FIELD_LIMITS.fullName.max),
       username: normalizedUsername,
-      email: normalizedEmail,
+      email: authEmail,
       proposedRole: payload.proposedRole,
       // Role awal selalu PEMBACA & status PENDING — hanya admin yang dapat mengaktifkan/menaikkan role
       role: 'PEMBACA',
@@ -170,6 +181,84 @@ export async function registerUserAccount(
     user: createdUser,
     verificationEmailSent,
   };
+}
+
+export interface PendingProfilePayload {
+  fullName: string;
+  username: string;
+  proposedRole: ProposedRole;
+  classOrPosition: string;
+  phone?: string;
+}
+
+export async function submitPendingProfileForAuthUser(
+  user: User,
+  payload: PendingProfilePayload
+): Promise<void> {
+  const fullNameErr = validateFullName(payload.fullName);
+  if (fullNameErr) throw new Error(fullNameErr);
+
+  const usernameErr = validateUsername(payload.username);
+  if (usernameErr) throw new Error(usernameErr);
+
+  const classErr = validateClassOrPosition(payload.classOrPosition);
+  if (classErr) throw new Error(classErr);
+
+  const phoneErr = validateOptionalPhone(payload.phone ?? '');
+  if (phoneErr) throw new Error(phoneErr);
+
+  if (!['PEMBINA', 'PENGURUS', 'PEMBACA'].includes(payload.proposedRole)) {
+    throw new Error('Role yang diajukan tidak valid.');
+  }
+
+  const normalizedUsername = normalizeUsername(payload.username);
+  const taken = await isUsernameTaken(normalizedUsername);
+  if (taken) {
+    throw new Error(`Username "@${normalizedUsername}" sudah digunakan. Silakan pilih username lain.`);
+  }
+
+  try {
+    await user.getIdToken(true);
+  } catch {
+    // lanjutkan
+  }
+
+  const authEmail = (user.email ?? '').trim();
+  if (!authEmail) {
+    throw new Error('Alamat email akun tidak ditemukan. Silakan keluar dan masuk kembali.');
+  }
+
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'users', user.uid), {
+    uid: user.uid,
+    fullName: payload.fullName.trim().slice(0, FIELD_LIMITS.fullName.max),
+    username: normalizedUsername,
+    email: authEmail,
+    proposedRole: payload.proposedRole,
+    role: 'PEMBACA',
+    classOrPosition: payload.classOrPosition
+      .trim()
+      .slice(0, FIELD_LIMITS.classOrPosition.max),
+    phone: (payload.phone ?? '').trim().slice(0, FIELD_LIMITS.phone.max),
+    accountStatus: 'PENDING',
+    profileImage: '',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    approvedAt: null,
+    approvedBy: null,
+    rejectionReason: null,
+  });
+
+  batch.set(doc(db, 'usernames', normalizedUsername), {
+    uid: user.uid,
+    createdAt: serverTimestamp(),
+  });
+
+  try {
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `users/${user.uid}`);
+  }
 }
 
 export async function initializeVerifiedAdminProfile(

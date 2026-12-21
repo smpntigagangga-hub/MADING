@@ -103,13 +103,20 @@ export async function updateOwnProfile(
 export async function listUsersForAdmin(maxRows = 100): Promise<UserProfile[]> {
   const path = 'users';
   try {
-    const q = query(
-      collection(db, 'users'),
-      orderBy('createdAt', 'desc'),
-      limit(Math.min(maxRows, 200))
-    );
+    const q = query(collection(db, 'users'), limit(Math.min(maxRows, 200)));
     const snapshot = await getDocs(q);
-    return snapshot.docs.map((item) => item.data() as UserProfile);
+    const rows = snapshot.docs.map((item) => item.data() as UserProfile);
+    return rows.sort((a, b) => {
+      const aTime =
+        a.createdAt && typeof a.createdAt.toMillis === 'function'
+          ? a.createdAt.toMillis()
+          : 0;
+      const bTime =
+        b.createdAt && typeof b.createdAt.toMillis === 'function'
+          ? b.createdAt.toMillis()
+          : 0;
+      return bTime - aTime;
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }

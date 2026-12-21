@@ -62,6 +62,7 @@ export function AdminDashboardPage() {
 
   const [bannerSuccess, setBannerSuccess] = useState<string | null>(null);
   const [bannerError, setBannerError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Verification helper state
   const [verifying, setVerifying] = useState(false);
@@ -129,7 +130,9 @@ export function AdminDashboardPage() {
     }
 
     if (partialErrors.length > 0) {
-      setBannerError(partialErrors.join(' | '));
+      setLoadError(partialErrors.join(' | '));
+    } else {
+      setLoadError(null);
     }
 
     setLoading(false);
@@ -344,13 +347,13 @@ export function AdminDashboardPage() {
         </div>
       )}
 
-      {bannerError && (
+      {(bannerError || loadError) && (
         <div
           role="alert"
           className="mb-6 flex items-start gap-2.5 rounded-xl border border-[#F43F5E]/30 bg-[#F43F5E]/5 p-4 text-sm text-[#BE123C]"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{bannerError}</span>
+          <span>{bannerError || loadError}</span>
         </div>
       )}
 

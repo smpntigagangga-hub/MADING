@@ -21,8 +21,10 @@ import {
   logoutCurrentUser,
   refreshAuthToken,
   resendEmailVerification,
+  submitPendingProfileForAuthUser,
   verifyAccountWithGoogle,
 } from '@/src/services/authService';
+import type { ProposedRole } from '@/src/types/auth';
 import { extractFriendlyFirestoreMessage } from '@/src/services/firestoreError';
 import { checkIsInAdminsCollection, updateOwnProfile } from '@/src/services/userService';
 import {
@@ -63,7 +65,55 @@ export function AccountStatusPage() {
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
 
+  const [newFullName, setNewFullName] = useState('');
+  const [newUsername, setNewUsername] = useState('');
+  const [newRole, setNewRole] = useState<ProposedRole>('PENGURUS');
+  const [newClassOrPosition, setNewClassOrPosition] = useState('');
+  const [newPhone, setNewPhone] = useState('');
+  const [submittingNewProfile, setSubmittingNewProfile] = useState(false);
+
   const [copiedUid, setCopiedUid] = useState(false);
+
+  useEffect(() => {
+    if (!user || profile || isTrustedAdmin) return;
+    setNewFullName((prev) => prev || user.displayName || '');
+    setNewUsername((prev) => {
+      if (prev) return prev;
+      const prefix = (user.email ?? '').split('@')[0] ?? '';
+      const cleaned = prefix
+        .toLowerCase()
+        .replace(/[^a-z0-9._-]+/g, '.')
+        .replace(/^\.+|\.+$/g, '')
+        .slice(0, 28);
+      if (cleaned.length >= 3) return cleaned;
+      return `pengguna.${user.uid.slice(0, 6).toLowerCase()}`;
+    });
+  }, [user, profile, isTrustedAdmin]);
+
+  const handleSubmitNewProfile = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setSaveError(null);
+    setSaveMessage(null);
+    setSubmittingNewProfile(true);
+    try {
+      await submitPendingProfileForAuthUser(user, {
+        fullName: newFullName,
+        username: newUsername,
+        proposedRole: newRole,
+        classOrPosition: newClassOrPosition,
+        phone: newPhone,
+      });
+      await refreshProfile(user);
+      setSaveMessage(
+        'Pengajuan akun berhasil dikirim ke administrator dan sekarang sudah muncul di daftar Pengguna admin.'
+      );
+    } catch (error) {
+      setSaveError(extractFriendlyFirestoreMessage(error));
+    } finally {
+      setSubmittingNewProfile(false);
+    }
+  };
 
   const handleCopyUid = async () => {
     if (!user?.uid) return;
@@ -226,8 +276,144 @@ export function AccountStatusPage() {
             </div>
           )}
 
-          {/* PENDING Notice (Exact required copy) */}
-          {(!profile || profile.accountStatus === 'PENDING') && !isTrustedAdmin && (
+          {/* Missing Profile Notice (e.g. first-time Google Sign-In) */}
+          {!profile && !isTrustedAdmin && user && (
+            <div className="mt-6 rounded-xl border border-[#1D4ED8]/30 bg-[#EFF6FF] p-5 text-[#0B2545]">
+              <h2 className="font-display text-lg font-bold text-[#0B2545]">
+                Lengkapi Pengajuan Akun Anda
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
+                Akun login <strong>{user.email}</strong> sudah aktif, tetapi{' '}
+                <strong>data pendaftaran belum terkirim ke daftar Admin</strong>.
+                Isi formulir singkat di bawah agar nama Anda langsung muncul di menu{' '}
+                <strong>Pengguna</strong> administrator untuk disetujui.
+              </p>
+
+              {saveError && (
+                <div
+                  role="alert"
+                  className="mt-4 flex items-start gap-2 rounded-xl border border-[#F43F5E]/30 bg-white p-3 text-xs text-[#BE123C]"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{saveError}</span>
+                </div>
+              )}
+
+              <form
+                onSubmit={handleSubmitNewProfile}
+                autoComplete="off"
+                className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2"
+              >
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="complete-fullname"
+                    className="block text-xs font-semibold text-[#0B2545]"
+                  >
+                    Nama Lengkap <span className="text-[#F43F5E]">*</span>
+                  </label>
+                  <input
+                    id="complete-fullname"
+                    type="text"
+                    required
+                    maxLength={FIELD_LIMITS.fullName.max}
+                    value={newFullName}
+                    onChange={(e) => setNewFullName(e.target.value)}
+                    placeholder="Contoh: Nadia Safitri"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0B2545]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="complete-username"
+                    className="block text-xs font-semibold text-[#0B2545]"
+                  >
+                    Username <span className="text-[#F43F5E]">*</span>
+                  </label>
+                  <input
+                    id="complete-username"
+                    type="text"
+                    required
+                    maxLength={FIELD_LIMITS.username.max}
+                    value={newUsername}
+                    onChange={(e) => setNewUsername(e.target.value.toLowerCase())}
+                    placeholder="nadia.safitri"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 font-mono text-sm text-[#0B2545]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="complete-role"
+                    className="block text-xs font-semibold text-[#0B2545]"
+                  >
+                    Role yang Diajukan <span className="text-[#F43F5E]">*</span>
+                  </label>
+                  <select
+                    id="complete-role"
+                    value={newRole}
+                    onChange={(e) => setNewRole(e.target.value as ProposedRole)}
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0B2545]"
+                  >
+                    <option value="PENGURUS">Pengurus Mading (Siswa Redaksi)</option>
+                    <option value="PEMBINA">Pembina Mading (Guru / Staff)</option>
+                    <option value="PEMBACA">Pembaca Terdaftar</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="complete-class"
+                    className="block text-xs font-semibold text-[#0B2545]"
+                  >
+                    Kelas atau Jabatan <span className="text-[#F43F5E]">*</span>
+                  </label>
+                  <input
+                    id="complete-class"
+                    type="text"
+                    required
+                    maxLength={FIELD_LIMITS.classOrPosition.max}
+                    value={newClassOrPosition}
+                    onChange={(e) => setNewClassOrPosition(e.target.value)}
+                    placeholder="Contoh: VIII-A / Guru"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0B2545]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="complete-phone"
+                    className="block text-xs font-semibold text-[#0B2545]"
+                  >
+                    Nomor HP (opsional)
+                  </label>
+                  <input
+                    id="complete-phone"
+                    type="tel"
+                    maxLength={FIELD_LIMITS.phone.max}
+                    value={newPhone}
+                    onChange={(e) => setNewPhone(e.target.value)}
+                    placeholder="081234567890"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0B2545]"
+                  />
+                </div>
+
+                <div className="sm:col-span-2 pt-1">
+                  <button
+                    type="submit"
+                    disabled={submittingNewProfile}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0B2545] disabled:opacity-60 cursor-pointer"
+                  >
+                    {submittingNewProfile && <Loader2 className="h-4 w-4 animate-spin" />}
+                    {submittingNewProfile ? 'Mengirim Pengajuan…' : 'Kirim Pengajuan Akun ke Admin'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* PENDING Notice (Exact required copy, only after Firestore profile exists) */}
+          {profile?.accountStatus === 'PENDING' && !isTrustedAdmin && (
             <div className="mt-6 flex items-start gap-3.5 rounded-xl bg-amber-50 border border-amber-200 p-5 text-amber-950">
               <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
               <div>
@@ -241,6 +427,16 @@ export function AccountStatusPage() {
                   setelah administrator meninjau pengajuan Anda.
                 </p>
               </div>
+            </div>
+          )}
+
+          {saveMessage && profile && (
+            <div
+              role="status"
+              className="mt-4 flex items-start gap-2 rounded-xl border border-[#10B981]/30 bg-[#10B981]/10 p-3.5 text-xs text-[#047857]"
+            >
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{saveMessage}</span>
             </div>
           )}
 
