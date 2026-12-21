@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, Eye, EyeOff, Loader2, ShieldAlert } from 'lucide-react';
 import { PublicHeader } from '@/src/components/PublicHeader';
@@ -34,6 +34,32 @@ export function RegisterPage() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [unlocked, setUnlocked] = useState({
+    email: false,
+    username: false,
+    password: false,
+    confirm: false,
+  });
+
+  useEffect(() => {
+    setFullName('');
+    setEmail('');
+    setUsername('');
+    setPassword('');
+    setConfirmPassword('');
+    setClassOrPosition('');
+    setPhone('');
+  }, []);
+
+  const unlockField = (
+    field: 'email' | 'username' | 'password' | 'confirm',
+    inputEl: HTMLInputElement
+  ) => {
+    if (inputEl.readOnly) {
+      inputEl.readOnly = false;
+    }
+    setUnlocked((prev) => (prev[field] ? prev : { ...prev, [field]: true }));
+  };
 
   if (!settings.registrationOpen) {
     return (
@@ -160,7 +186,7 @@ export function RegisterPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
+          <form onSubmit={handleSubmit} autoComplete="off" className="mt-6 space-y-5" noValidate>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label
@@ -171,7 +197,12 @@ export function RegisterPage() {
                 </label>
                 <input
                   id="reg-fullname"
+                  name="mading_reg_fullname"
                   type="text"
+                  autoComplete="off"
+                  data-lpignore="true"
+                  data-1p-ignore="true"
+                  data-form-type="other"
                   required
                   maxLength={FIELD_LIMITS.fullName.max}
                   value={fullName}
@@ -190,8 +221,16 @@ export function RegisterPage() {
                 </label>
                 <input
                   id="reg-email"
+                  name="mading_reg_email"
                   type="email"
-                  autoComplete="email"
+                  autoComplete="off"
+                  data-lpignore="true"
+                  data-1p-ignore="true"
+                  data-form-type="other"
+                  readOnly={!unlocked.email}
+                  onPointerDown={(e) => unlockField('email', e.currentTarget)}
+                  onTouchStart={(e) => unlockField('email', e.currentTarget)}
+                  onFocus={(e) => unlockField('email', e.currentTarget)}
                   required
                   maxLength={FIELD_LIMITS.email.max}
                   value={email}
@@ -210,7 +249,16 @@ export function RegisterPage() {
                 </label>
                 <input
                   id="reg-username"
+                  name="mading_reg_username"
                   type="text"
+                  autoComplete="off"
+                  data-lpignore="true"
+                  data-1p-ignore="true"
+                  data-form-type="other"
+                  readOnly={!unlocked.username}
+                  onPointerDown={(e) => unlockField('username', e.currentTarget)}
+                  onTouchStart={(e) => unlockField('username', e.currentTarget)}
+                  onFocus={(e) => unlockField('username', e.currentTarget)}
                   required
                   maxLength={FIELD_LIMITS.username.max}
                   value={username}
@@ -233,8 +281,16 @@ export function RegisterPage() {
                 <div className="relative mt-1.5">
                   <input
                     id="reg-password"
+                    name="mading_reg_password"
                     type={showPassword ? 'text' : 'password'}
                     autoComplete="new-password"
+                    data-lpignore="true"
+                    data-1p-ignore="true"
+                    data-form-type="other"
+                    readOnly={!unlocked.password}
+                    onPointerDown={(e) => unlockField('password', e.currentTarget)}
+                    onTouchStart={(e) => unlockField('password', e.currentTarget)}
+                    onFocus={(e) => unlockField('password', e.currentTarget)}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -262,8 +318,16 @@ export function RegisterPage() {
                 <div className="relative mt-1.5">
                   <input
                     id="reg-confirm"
+                    name="mading_reg_confirm"
                     type={showConfirm ? 'text' : 'password'}
                     autoComplete="new-password"
+                    data-lpignore="true"
+                    data-1p-ignore="true"
+                    data-form-type="other"
+                    readOnly={!unlocked.confirm}
+                    onPointerDown={(e) => unlockField('confirm', e.currentTarget)}
+                    onTouchStart={(e) => unlockField('confirm', e.currentTarget)}
+                    onFocus={(e) => unlockField('confirm', e.currentTarget)}
                     required
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
