@@ -20,6 +20,7 @@ export interface AppSettings {
   showCtaSection: boolean;
   announcementEnabled: boolean;
   announcementText: string;
+  announcementImageUrl: string;
   updatedAt: Timestamp | null;
   updatedBy: string;
 }
@@ -90,4 +91,5 @@ export const DEFAULT_APP_SETTINGS: AppSettingsInput = {
   showCtaSection: true,
   announcementEnabled: false,
   announcementText: '',
+  announcementImageUrl: '',
 };

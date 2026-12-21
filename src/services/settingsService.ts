@@ -72,6 +72,8 @@ export async function getAppSettings(): Promise<AppSettingsInput> {
           : DEFAULT_APP_SETTINGS.announcementEnabled,
       announcementText:
         typeof data.announcementText === 'string' ? data.announcementText : '',
+      announcementImageUrl:
+        typeof data.announcementImageUrl === 'string' ? data.announcementImageUrl : '',
     };
   } catch (error) {
     console.warn('Menggunakan pengaturan tampilan bawaan:', error);
@@ -85,12 +87,19 @@ export async function saveAppSettings(
 ): Promise<void> {
   const normalizedLogoUrl = normalizeImageUrl(input.logoUrl);
   const normalizedHeroImageUrl = normalizeImageUrl(input.heroImageUrl);
+  const normalizedAnnouncementImageUrl = normalizeImageUrl(input.announcementImageUrl);
 
   const logoErr = validateOptionalLogoUrl(normalizedLogoUrl);
   if (logoErr) throw new Error(logoErr);
 
   const heroImgErr = validateOptionalPhotoUrl(normalizedHeroImageUrl, 'gambar hero');
   if (heroImgErr) throw new Error(heroImgErr);
+
+  const announcementImgErr = validateOptionalPhotoUrl(
+    normalizedAnnouncementImageUrl,
+    'foto/poster pengumuman'
+  );
+  if (announcementImgErr) throw new Error(announcementImgErr);
 
   if (input.appName.trim().length < 2 || input.appName.trim().length > 80) {
     throw new Error('Nama aplikasi harus 2–80 karakter.');
@@ -137,6 +146,7 @@ export async function saveAppSettings(
     showCtaSection: Boolean(input.showCtaSection),
     announcementEnabled: Boolean(input.announcementEnabled),
     announcementText: input.announcementText.trim(),
+    announcementImageUrl: normalizedAnnouncementImageUrl,
     updatedAt: serverTimestamp(),
     updatedBy: actorUid,
   });
@@ -253,7 +263,7 @@ async function optimizeImageToDataUrl(
 
 export async function uploadBrandingImage(
   file: File,
-  folder: 'logo' | 'hero' | 'articles' = 'logo'
+  folder: 'logo' | 'hero' | 'articles' | 'announcement' = 'logo'
 ): Promise<string> {
   if (folder === 'logo') {
     return optimizeImageToDataUrl(file, {
@@ -262,6 +272,16 @@ export async function uploadBrandingImage(
       qualities: [0.85, 0.72, 0.58],
       maxDataLength: MAX_LOGO_DATA_URL_LENGTH,
       preferJpeg: false,
+    });
+  }
+
+  if (folder === 'announcement') {
+    return optimizeImageToDataUrl(file, {
+      label: 'foto/poster pengumuman',
+      sizes: [960, 800, 640, 480],
+      qualities: [0.84, 0.72, 0.6, 0.48],
+      maxDataLength: MAX_PHOTO_DATA_URL_LENGTH,
+      preferJpeg: true,
     });
   }
 

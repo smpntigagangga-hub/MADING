@@ -5,7 +5,6 @@ import {
   BookOpen,
   Compass,
   FlaskConical,
-  Megaphone,
   MessageSquareHeart,
   Newspaper,
   Palette,
@@ -14,6 +13,7 @@ import {
   Trophy,
   X,
 } from 'lucide-react';
+import { AnnouncementBanner } from '@/src/components/AnnouncementBanner';
 import { EditorialImage } from '@/src/components/EditorialImage';
 import { PublicFooter } from '@/src/components/PublicFooter';
 import { PublicHeader } from '@/src/components/PublicHeader';
@@ -164,15 +164,13 @@ export function HomePage() {
       <PublicHeader />
 
       <main className="flex-1">
-        {/* School Announcement Banner */}
-        {settings.announcementEnabled && settings.announcementText.trim() && (
-          <div className="bg-gradient-to-r from-[#FACC15] via-[#FDE047] to-[#F59E0B] text-[#0B2545]">
-            <div className="mx-auto flex max-w-[1200px] items-center justify-center gap-2 px-4 py-2.5 text-center text-xs font-bold sm:text-sm sm:px-6 lg:px-8">
-              <Megaphone className="h-4 w-4 shrink-0 text-[#0B2545]" aria-hidden="true" />
-              <span>{settings.announcementText}</span>
-            </div>
-          </div>
-        )}
+        {/* School Announcement Banner (auto-adapts: text, poster/photo, or both) */}
+        <AnnouncementBanner
+          enabled={settings.announcementEnabled}
+          text={settings.announcementText}
+          imageUrl={settings.announcementImageUrl}
+          schoolName={settings.shortName}
+        />
 
         {/* Vibrant Colorful Hero Section */}
         <section className="relative overflow-hidden bg-gradient-to-br from-[#DBEAFE] via-[#FEF9C3]/75 to-[#FCE7F3]/75">

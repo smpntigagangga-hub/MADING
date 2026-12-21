@@ -188,6 +188,7 @@ service cloud.firestore {
         'showCtaSection',
         'announcementEnabled',
         'announcementText',
+        'announcementImageUrl',
         'updatedAt',
         'updatedBy'
       ];
@@ -211,6 +212,7 @@ service cloud.firestore {
         && data.showCtaSection is bool
         && data.announcementEnabled is bool
         && data.announcementText is string && data.announcementText.size() <= 240
+        && isValidOptionalPhotoUrl(data.announcementImageUrl)
         && data.updatedAt is timestamp
         && data.updatedAt == request.time
         && isValidId(data.updatedBy)

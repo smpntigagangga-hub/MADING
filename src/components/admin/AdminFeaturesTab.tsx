@@ -1,5 +1,17 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Edit3, Loader2, Plus, Save, Sparkles, Trash2, X } from 'lucide-react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import {
+  AlertCircle,
+  Edit3,
+  Loader2,
+  Plus,
+  RotateCcw,
+  Save,
+  Sparkles,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
+import { AnnouncementBanner } from '@/src/components/AnnouncementBanner';
 import {
   removeCategory,
   saveCategory,
@@ -7,7 +19,7 @@ import {
   slugifyCategory,
 } from '@/src/services/categoryService';
 import { extractFriendlyFirestoreMessage } from '@/src/services/firestoreError';
-import { saveAppSettings } from '@/src/services/settingsService';
+import { saveAppSettings, uploadBrandingImage } from '@/src/services/settingsService';
 import type { PaletteToken } from '@/src/types/content';
 import {
   PALETTE_OPTIONS,
@@ -34,6 +46,10 @@ export function AdminFeaturesTab({
 }: AdminFeaturesTabProps) {
   const [form, setForm] = useState<AppSettingsInput>(settings);
   const [savingFlags, setSavingFlags] = useState(false);
+  const [uploadingAnnouncement, setUploadingAnnouncement] = useState(false);
+  const [announcementUploadError, setAnnouncementUploadError] = useState<string | null>(null);
+  const [announcementUploadSuccess, setAnnouncementUploadSuccess] = useState<string | null>(null);
+  const announcementInputRef = useRef<HTMLInputElement>(null);
 
   const [editingCatId, setEditingCatId] = useState<string | null>(null);
   const [catName, setCatName] = useState('');
@@ -47,6 +63,32 @@ export function AdminFeaturesTab({
   useEffect(() => {
     setForm(settings);
   }, [settings]);
+
+  const handleUploadAnnouncementImage = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingAnnouncement(true);
+    setAnnouncementUploadError(null);
+    setAnnouncementUploadSuccess(null);
+    try {
+      const optimizedUrl = await uploadBrandingImage(file, 'announcement');
+      setForm((prev) => ({ ...prev, announcementImageUrl: optimizedUrl }));
+      const okMsg =
+        'Foto/poster pengumuman siap disimpan. Klik "Simpan Pengaturan Fitur" di bawah untuk menayangkannya di beranda.';
+      setAnnouncementUploadSuccess(okMsg);
+      onSuccess(okMsg);
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Gagal memproses foto/poster pengumuman.';
+      setAnnouncementUploadError(message);
+      onError(message);
+    } finally {
+      setUploadingAnnouncement(false);
+      if (announcementInputRef.current) announcementInputRef.current.value = '';
+    }
+  };
 
   const handleSaveToggles = async (e: FormEvent) => {
     e.preventDefault();
@@ -203,14 +245,14 @@ export function AdminFeaturesTab({
           ))}
         </div>
 
-        <div className="rounded-xl border border-slate-200 p-4">
+        <div className="rounded-xl border border-slate-200 p-4 space-y-4">
           <label className="flex items-start justify-between gap-4 cursor-pointer">
             <div>
               <p className="text-sm font-semibold text-[#0B2545]">
                 Banner Pengumuman Sekolah di Atas Beranda
               </p>
               <p className="mt-0.5 text-xs text-slate-500">
-                Tampilkan pesan penting (lomba mading, jadwal terbit, atau info sekolah).
+                Bisa berupa tulisan saja, poster/foto saja, atau gabungan keduanya — tata letak otomatis menyesuaikan agar tetap rapi dan menarik.
               </p>
             </div>
             <input
@@ -225,17 +267,146 @@ export function AdminFeaturesTab({
               className="mt-1 h-5 w-5 accent-[#1D4ED8] cursor-pointer shrink-0"
             />
           </label>
+
           {form.announcementEnabled && (
-            <input
-              type="text"
-              maxLength={240}
-              value={form.announcementText}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, announcementText: e.target.value }))
-              }
-              placeholder="Contoh: Pendaftaran kontributor edisi Januari dibuka sampai 25 Desember!"
-              className="mt-3 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0B2545]"
-            />
+            <div className="space-y-4 border-t border-slate-100 pt-4">
+              <div>
+                <label
+                  htmlFor="announcement-text"
+                  className="block text-xs font-semibold text-[#0B2545]"
+                >
+                  Teks Pengumuman (opsional jika hanya menampilkan poster/foto)
+                </label>
+                <input
+                  id="announcement-text"
+                  type="text"
+                  maxLength={240}
+                  value={form.announcementText}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, announcementText: e.target.value }))
+                  }
+                  placeholder="Contoh: Pendaftaran lomba mading edisi Januari dibuka sampai 25 Desember!"
+                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0B2545]"
+                />
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-semibold text-[#0B2545]">
+                      Foto / Poster / Gambar Pengumuman (opsional)
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      Format PNG, JPG, atau WEBP (otomatis dikompresi tanpa Firebase Storage). Gambar tidak dipotong agar tulisan poster tetap terbaca.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      ref={announcementInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={handleUploadAnnouncementImage}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      disabled={uploadingAnnouncement}
+                      onClick={() => announcementInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60 cursor-pointer"
+                    >
+                      {uploadingAnnouncement ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      {uploadingAnnouncement ? 'Memproses…' : 'Upload Foto / Poster'}
+                    </button>
+
+                    {form.announcementImageUrl && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAnnouncementUploadError(null);
+                          setAnnouncementUploadSuccess(null);
+                          setForm((prev) => ({ ...prev, announcementImageUrl: '' }));
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        Hapus Foto
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="announcement-image-url"
+                    className="block text-[11px] font-medium text-slate-600"
+                  >
+                    Atau tempel URL https:// / tautan berbagi Google Drive publik
+                  </label>
+                  <input
+                    id="announcement-image-url"
+                    type="url"
+                    value={
+                      form.announcementImageUrl.startsWith('data:image/')
+                        ? ''
+                        : form.announcementImageUrl
+                    }
+                    onChange={(e) => {
+                      setAnnouncementUploadError(null);
+                      setAnnouncementUploadSuccess(null);
+                      setForm((prev) => ({
+                        ...prev,
+                        announcementImageUrl: e.target.value,
+                      }));
+                    }}
+                    placeholder={
+                      form.announcementImageUrl.startsWith('data:image/')
+                        ? 'Foto/poster file aktif — ketik URL baru jika ingin mengganti dengan tautan'
+                        : 'https://drive.google.com/file/d/... atau https://contoh.sch.id/poster.jpg'
+                    }
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0B2545]"
+                  />
+                </div>
+
+                {announcementUploadSuccess && (
+                  <div
+                    role="status"
+                    className="rounded-lg border border-[#10B981]/30 bg-[#10B981]/10 p-3 text-xs leading-relaxed text-[#047857]"
+                  >
+                    {announcementUploadSuccess}
+                  </div>
+                )}
+
+                {announcementUploadError && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2 rounded-lg border border-[#F43F5E]/30 bg-[#F43F5E]/5 p-3 text-xs leading-relaxed text-[#BE123C]"
+                  >
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{announcementUploadError}</span>
+                  </div>
+                )}
+              </div>
+
+              {(form.announcementText.trim() || form.announcementImageUrl.trim()) && (
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-slate-600">
+                    Pratinjau Tampilan di Beranda
+                  </p>
+                  <AnnouncementBanner
+                    enabled
+                    preview
+                    text={form.announcementText}
+                    imageUrl={form.announcementImageUrl}
+                    schoolName={form.shortName}
+                  />
+                </div>
+              )}
+            </div>
           )}
         </div>
 
