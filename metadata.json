@@ -1,0 +1,6 @@
+{
+  "name": "Mading Digital SMPN 3 Gangga",
+  "description": "Ruang Kreativitas, Informasi, dan Inspirasi Sekolah — platform majalah dinding digital resmi SMPN 3 Gangga dengan sistem autentikasi dan hak akses berbasis Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

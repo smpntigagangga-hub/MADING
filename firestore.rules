@@ -1,0 +1,489 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Global Safety Net (Default Deny)
+    // -------------------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Primitive Helpers
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUsername(username) {
+      return username is string
+        && username.size() >= 3
+        && username.size() <= 32
+        && username.matches('^[a-z0-9._\\-]+$');
+    }
+
+    function isValidOptionalUrl(url) {
+      return url is string
+        && url.size() <= 500
+        && (url == '' || url.matches('^https://.+'));
+    }
+
+    function isValidOptionalLogoUrl(url) {
+      return url is string && (
+        url == ''
+        || (url.size() <= 500 && url.matches('^https://.+'))
+        || (url.size() <= 80000 && url.matches('^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$'))
+      );
+    }
+
+    function isValidOptionalPhotoUrl(url) {
+      return url is string && (
+        url == ''
+        || (url.size() <= 500 && url.matches('^https://.+'))
+        || (url.size() <= 220000 && url.matches('^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$'))
+      );
+    }
+
+    function isValidRole(role) {
+      return role in ['ADMIN', 'PEMBINA', 'PENGURUS', 'PEMBACA'];
+    }
+
+    function isValidProposedRole(role) {
+      return role in ['PEMBINA', 'PENGURUS', 'PEMBACA'];
+    }
+
+    function isValidAccountStatus(status) {
+      return status in ['PENDING', 'ACTIVE', 'REJECTED', 'DISABLED'];
+    }
+
+    // Trusted Admin Check:
+    // 1. Registered in /admins/{uid}, OR
+    // 2. Runtime project owner email strictly verified via email_verified == true.
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        || (
+          request.auth.token.email_verified == true
+          && request.auth.token.email == 'mursyidin66@admin.smp.belajar.id'
+        )
+      );
+    }
+
+    function hasActiveUserDoc() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountStatus == 'ACTIVE';
+    }
+
+    function isActivePembina() {
+      return hasActiveUserDoc()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'PEMBINA';
+    }
+
+    function isActivePengurus() {
+      return hasActiveUserDoc()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'PENGURUS';
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints
+    // -------------------------------------------------------------------------
+    function hasExactUserKeys(data) {
+      let keys = [
+        'uid',
+        'fullName',
+        'username',
+        'email',
+        'proposedRole',
+        'role',
+        'classOrPosition',
+        'phone',
+        'accountStatus',
+        'profileImage',
+        'createdAt',
+        'updatedAt',
+        'approvedAt',
+        'approvedBy',
+        'rejectionReason'
+      ];
+      return data.keys().hasAll(keys) && data.keys().hasOnly(keys);
+    }
+
+    function isValidUser(data) {
+      return hasExactUserKeys(data)
+        && isValidId(data.uid)
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && isValidUsername(data.username)
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && isValidProposedRole(data.proposedRole)
+        && isValidRole(data.role)
+        && data.classOrPosition is string && data.classOrPosition.size() >= 2 && data.classOrPosition.size() <= 100
+        && data.phone is string && data.phone.size() <= 25
+        && isValidAccountStatus(data.accountStatus)
+        && isValidOptionalUrl(data.profileImage)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (data.approvedAt == null || data.approvedAt is timestamp)
+        && (data.approvedBy == null || isValidId(data.approvedBy))
+        && (data.rejectionReason == null || (data.rejectionReason is string && data.rejectionReason.size() <= 500));
+    }
+
+    function isValidUsernameClaim(data) {
+      return data.keys().hasAll(['uid', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'createdAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    function isValidAdminEntry(data, targetUid) {
+      return data.keys().hasAll(['uid', 'note', 'grantedAt'])
+        && data.keys().hasOnly(['uid', 'note', 'grantedAt'])
+        && isValidId(data.uid)
+        && data.uid == targetUid
+        && data.note is string && data.note.size() <= 200
+        && data.grantedAt is timestamp
+        && data.grantedAt == request.time;
+    }
+
+    function isValidAppSettings(data) {
+      let keys = [
+        'appName',
+        'shortName',
+        'tagline',
+        'locationLabel',
+        'logoUrl',
+        'heroImageUrl',
+        'heroTitle',
+        'heroDescription',
+        'footerDescription',
+        'copyrightText',
+        'registrationOpen',
+        'showDemoNotice',
+        'showFeaturedSection',
+        'showCategoriesSection',
+        'showLatestSection',
+        'showCtaSection',
+        'announcementEnabled',
+        'announcementText',
+        'updatedAt',
+        'updatedBy'
+      ];
+      return data.keys().hasAll(keys)
+        && data.keys().hasOnly(keys)
+        && data.appName is string && data.appName.size() >= 2 && data.appName.size() <= 80
+        && data.shortName is string && data.shortName.size() >= 2 && data.shortName.size() <= 36
+        && data.tagline is string && data.tagline.size() >= 2 && data.tagline.size() <= 160
+        && data.locationLabel is string && data.locationLabel.size() >= 2 && data.locationLabel.size() <= 100
+        && isValidOptionalLogoUrl(data.logoUrl)
+        && isValidOptionalPhotoUrl(data.heroImageUrl)
+        && data.heroTitle is string && data.heroTitle.size() >= 2 && data.heroTitle.size() <= 120
+        && data.heroDescription is string && data.heroDescription.size() >= 10 && data.heroDescription.size() <= 360
+        && data.footerDescription is string && data.footerDescription.size() >= 10 && data.footerDescription.size() <= 320
+        && data.copyrightText is string && data.copyrightText.size() >= 4 && data.copyrightText.size() <= 120
+        && data.registrationOpen is bool
+        && data.showDemoNotice is bool
+        && data.showFeaturedSection is bool
+        && data.showCategoriesSection is bool
+        && data.showLatestSection is bool
+        && data.showCtaSection is bool
+        && data.announcementEnabled is bool
+        && data.announcementText is string && data.announcementText.size() <= 240
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidAuditLog(data) {
+      let keys = [
+        'actorUid',
+        'targetUid',
+        'action',
+        'previousRole',
+        'newRole',
+        'previousStatus',
+        'newStatus',
+        'reason',
+        'createdAt'
+      ];
+      return data.keys().hasAll(keys)
+        && data.keys().hasOnly(keys)
+        && isValidId(data.actorUid)
+        && data.actorUid == request.auth.uid
+        && isValidId(data.targetUid)
+        && data.action in [
+          'APPROVE',
+          'REJECT',
+          'DISABLE',
+          'REACTIVATE',
+          'CHANGE_ROLE',
+          'GRANT_ADMIN',
+          'REVOKE_ADMIN',
+          'UPDATE_SETTINGS'
+        ]
+        && isValidRole(data.previousRole)
+        && isValidRole(data.newRole)
+        && isValidAccountStatus(data.previousStatus)
+        && isValidAccountStatus(data.newStatus)
+        && data.reason is string && data.reason.size() <= 500
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    function isValidCategory(data) {
+      let keys = ['slug', 'name', 'description', 'colorToken', 'order'];
+      return data.keys().hasAll(keys)
+        && data.keys().hasOnly(keys)
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 48 && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 64
+        && data.description is string && data.description.size() <= 240
+        && data.colorToken in ['electric', 'sky', 'purple', 'coral', 'orange', 'yellow', 'mint', 'navy']
+        && data.order is int && data.order >= 0 && data.order <= 100;
+    }
+
+    function isValidArticle(data) {
+      let keys = [
+        'title',
+        'summary',
+        'body',
+        'categorySlug',
+        'authorId',
+        'authorName',
+        'authorClass',
+        'coverImageUrl',
+        'featured',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ];
+      return data.keys().hasAll(keys)
+        && data.keys().hasOnly(keys)
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 160
+        && data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 360
+        && data.body is string && data.body.size() <= 5000
+        && data.categorySlug is string && data.categorySlug.size() >= 2 && data.categorySlug.size() <= 48 && data.categorySlug.matches('^[a-z0-9\\-]+$')
+        && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 120
+        && data.authorClass is string && data.authorClass.size() <= 80
+        && isValidOptionalPhotoUrl(data.coverImageUrl)
+        && data.featured is bool
+        && data.status in ['DRAFT', 'SUBMITTED', 'PUBLISHED', 'ARCHIVED']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // /users/{userId}
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUser(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/usernames/$(incoming().username))
+        && (
+          (
+            incoming().role == 'PEMBACA'
+            && incoming().accountStatus == 'PENDING'
+            && incoming().approvedAt == null
+            && incoming().approvedBy == null
+            && incoming().rejectionReason == null
+          )
+          ||
+          (
+            isAdmin()
+            && incoming().role == 'ADMIN'
+            && incoming().accountStatus == 'ACTIVE'
+            && incoming().approvedAt == request.time
+            && incoming().approvedBy == request.auth.uid
+            && incoming().rejectionReason == null
+          )
+        );
+
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isValidUser(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isOwner(userId)
+            && existing().accountStatus != 'DISABLED'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName',
+              'classOrPosition',
+              'phone',
+              'profileImage',
+              'updatedAt'
+            ])
+            && incoming().role == existing().role
+            && incoming().accountStatus == existing().accountStatus
+            && incoming().proposedRole == existing().proposedRole
+            && incoming().email == existing().email
+            && incoming().username == existing().username
+            && incoming().approvedAt == existing().approvedAt
+            && incoming().approvedBy == existing().approvedBy
+            && incoming().rejectionReason == existing().rejectionReason
+          )
+          ||
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'role',
+              'accountStatus',
+              'approvedAt',
+              'approvedBy',
+              'rejectionReason',
+              'updatedAt'
+            ])
+            && (
+              (
+                incoming().accountStatus == 'ACTIVE'
+                && incoming().approvedBy == request.auth.uid
+                && incoming().approvedAt == request.time
+                && incoming().rejectionReason == null
+              )
+              ||
+              (
+                incoming().accountStatus in ['REJECTED', 'DISABLED']
+                && incoming().rejectionReason is string
+                && incoming().rejectionReason.size() >= 3
+                && incoming().rejectionReason.size() <= 500
+              )
+              ||
+              (
+                incoming().accountStatus == 'PENDING'
+              )
+            )
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(userId) && userId != request.auth.uid;
+    }
+
+    // -------------------------------------------------------------------------
+    // /usernames/{username}
+    // -------------------------------------------------------------------------
+    match /usernames/{username} {
+      allow get: if isValidUsername(username);
+      allow list: if false;
+
+      allow create: if isSignedIn()
+        && isValidUsername(username)
+        && isValidUsernameClaim(incoming())
+        && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid));
+
+      allow update: if false;
+      allow delete: if isAdmin() && isValidUsername(username);
+    }
+
+    // -------------------------------------------------------------------------
+    // /admins/{userId} — Dikelola oleh Admin Terverifikasi (Anti Self-Lockout)
+    // -------------------------------------------------------------------------
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(userId)
+        && isValidAdminEntry(incoming(), userId)
+        && exists(/databases/$(database)/documents/users/$(userId));
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(userId) && userId != request.auth.uid;
+    }
+
+    // -------------------------------------------------------------------------
+    // /settings/{settingId} — Pengaturan Publik Aplikasi (settings/app)
+    // -------------------------------------------------------------------------
+    match /settings/{settingId} {
+      allow get: if settingId == 'app';
+      allow list: if false;
+      allow create: if isAdmin() && settingId == 'app' && isValidAppSettings(incoming());
+      allow update: if isAdmin() && settingId == 'app' && isValidAppSettings(incoming());
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // /auditLogs/{logId}
+    // -------------------------------------------------------------------------
+    match /auditLogs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(logId) && isValidAuditLog(incoming());
+      allow update, delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // /categories/{categoryId}
+    // -------------------------------------------------------------------------
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming());
+      allow update: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming());
+      allow delete: if isAdmin() && isValidId(categoryId);
+    }
+
+    // -------------------------------------------------------------------------
+    // /articles/{articleId}
+    // -------------------------------------------------------------------------
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId) && (
+        existing().status == 'PUBLISHED'
+        || isAdmin()
+        || (isSignedIn() && existing().authorId == request.auth.uid)
+      );
+      allow list: if existing().status == 'PUBLISHED' || isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(articleId)
+        && isValidArticle(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            (isActivePembina() || isActivePengurus())
+            && incoming().authorId == request.auth.uid
+            && incoming().status in ['DRAFT', 'SUBMITTED']
+          )
+        );
+      allow update: if isSignedIn()
+        && isValidId(articleId)
+        && isValidArticle(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow delete: if isAdmin() && isValidId(articleId);
+    }
+  }
+}

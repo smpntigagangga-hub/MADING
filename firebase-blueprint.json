@@ -1,0 +1,461 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Profil pengguna Mading Digital SMPN 3 Gangga dengan kontrol role dan status persetujuan.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9._\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "proposedRole": {
+          "type": "string",
+          "enum": ["PEMBINA", "PENGURUS", "PEMBACA"]
+        },
+        "role": {
+          "type": "string",
+          "enum": ["ADMIN", "PEMBINA", "PENGURUS", "PEMBACA"]
+        },
+        "classOrPosition": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 25
+        },
+        "accountStatus": {
+          "type": "string",
+          "enum": ["PENDING", "ACTIVE", "REJECTED", "DISABLED"]
+        },
+        "profileImage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "approvedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "approvedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "rejectionReason": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "uid",
+        "fullName",
+        "username",
+        "email",
+        "proposedRole",
+        "role",
+        "classOrPosition",
+        "phone",
+        "accountStatus",
+        "profileImage",
+        "createdAt",
+        "updatedAt",
+        "approvedAt",
+        "approvedBy",
+        "rejectionReason"
+      ]
+    },
+    "UsernameClaim": {
+      "title": "UsernameClaim",
+      "description": "Pemesanan username unik tanpa data pribadi (PII).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "AdminEntry": {
+      "title": "AdminEntry",
+      "description": "Registri administrator tepercaya yang dikelola oleh pemilik proyek atau admin aktif terverifikasi.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "note", "grantedAt"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Pengaturan global tampilan, logo, teks publik, dan kontrol fitur Mading Digital.",
+      "type": "object",
+      "properties": {
+        "appName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "shortName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 36
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "locationLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "logoUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80000,
+          "description": "URL https:// (maks 500 karakter) atau logo raster terkompresi data:image/(png|jpeg|webp);base64,... (maks 80000 karakter)."
+        },
+        "heroImageUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 220000,
+          "description": "URL https:// (maks 500 karakter) atau foto raster terkompresi data:image/(png|jpeg|webp);base64,... (maks 220000 karakter)."
+        },
+        "heroTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "heroDescription": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 360
+        },
+        "footerDescription": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 320
+        },
+        "copyrightText": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 120
+        },
+        "registrationOpen": {
+          "type": "boolean"
+        },
+        "showDemoNotice": {
+          "type": "boolean"
+        },
+        "showFeaturedSection": {
+          "type": "boolean"
+        },
+        "showCategoriesSection": {
+          "type": "boolean"
+        },
+        "showLatestSection": {
+          "type": "boolean"
+        },
+        "showCtaSection": {
+          "type": "boolean"
+        },
+        "announcementEnabled": {
+          "type": "boolean"
+        },
+        "announcementText": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": [
+        "appName",
+        "shortName",
+        "tagline",
+        "locationLabel",
+        "logoUrl",
+        "heroImageUrl",
+        "heroTitle",
+        "heroDescription",
+        "footerDescription",
+        "copyrightText",
+        "registrationOpen",
+        "showDemoNotice",
+        "showFeaturedSection",
+        "showCategoriesSection",
+        "showLatestSection",
+        "showCtaSection",
+        "announcementEnabled",
+        "announcementText",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Catatan audit tidak dapat diubah untuk setiap keputusan administratif.",
+      "type": "object",
+      "properties": {
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "APPROVE",
+            "REJECT",
+            "DISABLE",
+            "REACTIVATE",
+            "CHANGE_ROLE",
+            "GRANT_ADMIN",
+            "REVOKE_ADMIN",
+            "UPDATE_SETTINGS"
+          ]
+        },
+        "previousRole": {
+          "type": "string",
+          "enum": ["ADMIN", "PEMBINA", "PENGURUS", "PEMBACA"]
+        },
+        "newRole": {
+          "type": "string",
+          "enum": ["ADMIN", "PEMBINA", "PENGURUS", "PEMBACA"]
+        },
+        "previousStatus": {
+          "type": "string",
+          "enum": ["PENDING", "ACTIVE", "REJECTED", "DISABLED"]
+        },
+        "newStatus": {
+          "type": "string",
+          "enum": ["PENDING", "ACTIVE", "REJECTED", "DISABLED"]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "actorUid",
+        "targetUid",
+        "action",
+        "previousRole",
+        "newRole",
+        "previousStatus",
+        "newStatus",
+        "reason",
+        "createdAt"
+      ]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Kategori rubrik mading sekolah (publik).",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 48,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "colorToken": {
+          "type": "string",
+          "enum": ["electric", "sky", "purple", "coral", "orange", "yellow", "mint", "navy"]
+        },
+        "order": {
+          "type": "integer"
+        }
+      },
+      "required": ["slug", "name", "description", "colorToken", "order"]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "Artikel mading yang dikelola admin atau redaksi.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 360
+        },
+        "body": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 5000
+        },
+        "categorySlug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 48,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "authorClass": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "coverImageUrl": {
+          "type": "string",
+          "maxLength": 220000,
+          "description": "URL https:// (maks 500 karakter) atau foto raster terkompresi data:image/(png|jpeg|webp);base64,... (maks 220000 karakter)."
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["DRAFT", "SUBMITTED", "PUBLISHED", "ARCHIVED"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "summary",
+        "body",
+        "categorySlug",
+        "authorId",
+        "authorName",
+        "authorClass",
+        "coverImageUrl",
+        "featured",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Profil pengguna privat. Hanya dapat dibaca pemilik atau admin."
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/UsernameClaim" },
+      "description": "Pemetaan unik username ke UID tanpa data pribadi."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminEntry" },
+      "description": "Daftar administrator tepercaya. Hanya dapat diubah oleh admin terverifikasi dan tidak dapat menghapus diri sendiri."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Pengaturan aplikasi global (settings/app). Terbuka dibaca publik, hanya dapat diubah oleh admin."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Jejak audit administratif append-only."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Daftar kategori rubrik publik."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "Artikel mading (disiapkan untuk tahap 2)."
+    }
+  }
+}
