@@ -463,9 +463,13 @@ service cloud.firestore {
       allow get: if isValidId(articleId) && (
         existing().status == 'PUBLISHED'
         || isAdmin()
+        || isActivePembina()
         || (isSignedIn() && existing().authorId == request.auth.uid)
       );
-      allow list: if existing().status == 'PUBLISHED' || isAdmin();
+      allow list: if existing().status == 'PUBLISHED'
+        || isAdmin()
+        || isActivePembina()
+        || (isSignedIn() && existing().authorId == request.auth.uid);
       allow create: if isSignedIn()
         && isValidId(articleId)
         && isValidArticle(incoming())
@@ -474,8 +478,14 @@ service cloud.firestore {
         && (
           isAdmin()
           || (
-            (isActivePembina() || isActivePengurus())
+            isActivePembina()
             && incoming().authorId == request.auth.uid
+            && incoming().status in ['DRAFT', 'SUBMITTED', 'PUBLISHED']
+          )
+          || (
+            isActivePengurus()
+            && incoming().authorId == request.auth.uid
+            && incoming().featured == false
             && incoming().status in ['DRAFT', 'SUBMITTED']
           )
         );
@@ -484,8 +494,29 @@ service cloud.firestore {
         && isValidArticle(incoming())
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && isAdmin();
-      allow delete: if isAdmin() && isValidId(articleId);
+        && (
+          isAdmin()
+          || (
+            isActivePembina()
+            && incoming().authorId == existing().authorId
+          )
+          || (
+            isActivePengurus()
+            && existing().authorId == request.auth.uid
+            && incoming().authorId == request.auth.uid
+            && existing().status in ['DRAFT', 'SUBMITTED']
+            && incoming().status in ['DRAFT', 'SUBMITTED']
+            && incoming().featured == existing().featured
+          )
+        );
+      allow delete: if isValidId(articleId) && (
+        isAdmin()
+        || (
+          isActivePengurus()
+          && existing().authorId == request.auth.uid
+          && existing().status == 'DRAFT'
+        )
+      );
     }
   }
 }

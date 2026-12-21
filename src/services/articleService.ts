@@ -4,7 +4,6 @@ import {
   doc,
   getDocs,
   limit,
-  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -45,16 +44,49 @@ export async function listPublishedArticles(maxRows = 30): Promise<FirestoreArti
 export async function listAllArticlesForAdmin(maxRows = 100): Promise<FirestoreArticle[]> {
   const path = 'articles';
   try {
+    const q = query(collection(db, path), limit(maxRows));
+    const snap = await getDocs(q);
+    return snap.docs
+      .map((item) => ({
+        id: item.id,
+        ...(item.data() as Omit<FirestoreArticle, 'id'>),
+      }))
+      .sort((a, b) => {
+        const ta = a.updatedAt?.toMillis?.() ?? a.createdAt?.toMillis?.() ?? 0;
+        const tb = b.updatedAt?.toMillis?.() ?? b.createdAt?.toMillis?.() ?? 0;
+        return tb - ta;
+      });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function listArticlesForReview(maxRows = 100): Promise<FirestoreArticle[]> {
+  return listAllArticlesForAdmin(maxRows);
+}
+
+export async function listArticlesByAuthor(
+  authorId: string,
+  maxRows = 60
+): Promise<FirestoreArticle[]> {
+  const path = 'articles';
+  try {
     const q = query(
       collection(db, path),
-      orderBy('updatedAt', 'desc'),
+      where('authorId', '==', authorId),
       limit(maxRows)
     );
     const snap = await getDocs(q);
-    return snap.docs.map((item) => ({
-      id: item.id,
-      ...(item.data() as Omit<FirestoreArticle, 'id'>),
-    }));
+    return snap.docs
+      .map((item) => ({
+        id: item.id,
+        ...(item.data() as Omit<FirestoreArticle, 'id'>),
+      }))
+      .sort((a, b) => {
+        const ta = a.updatedAt?.toMillis?.() ?? a.createdAt?.toMillis?.() ?? 0;
+        const tb = b.updatedAt?.toMillis?.() ?? b.createdAt?.toMillis?.() ?? 0;
+        return tb - ta;
+      });
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }

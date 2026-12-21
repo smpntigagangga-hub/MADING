@@ -152,6 +152,28 @@ export function AdminArticlesTab({
     }
   };
 
+  const handleQuickPublish = async (article: FirestoreArticle) => {
+    try {
+      await saveArticle({
+        id: article.id,
+        title: article.title,
+        summary: article.summary,
+        body: article.body,
+        categorySlug: article.categorySlug,
+        authorId: article.authorId,
+        authorName: article.authorName,
+        authorClass: article.authorClass,
+        coverImageUrl: article.coverImageUrl,
+        featured: article.featured,
+        status: 'PUBLISHED',
+      });
+      await onRefresh();
+      onSuccess(`Artikel "${article.title}" resmi diterbitkan ke beranda!`);
+    } catch (error) {
+      onError(extractFriendlyFirestoreMessage(error));
+    }
+  };
+
   const handleDelete = async (article: FirestoreArticle) => {
     try {
       await deleteArticle(article.id);
@@ -279,6 +301,7 @@ export function AdminArticlesTab({
                 className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#0B2545]"
               >
                 <option value="PUBLISHED">Terbit (Tampil Publik)</option>
+                <option value="SUBMITTED">Diajukan (Menunggu Kurasi)</option>
                 <option value="DRAFT">Draf (Disimpan Internal)</option>
                 <option value="ARCHIVED">Arsip (Disembunyikan)</option>
               </select>
@@ -459,6 +482,15 @@ export function AdminArticlesTab({
                   </td>
                   <td className="px-4 py-3.5 text-right">
                     <div className="inline-flex items-center gap-2">
+                      {art.status === 'SUBMITTED' && (
+                        <button
+                          type="button"
+                          onClick={() => handleQuickPublish(art)}
+                          className="rounded-lg bg-[#10B981] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#047857] cursor-pointer"
+                        >
+                          Terbitkan
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => openEdit(art)}
