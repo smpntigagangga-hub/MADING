@@ -42,9 +42,9 @@ export function PublicHeader() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-200/80">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-200/80 shadow-xs">
       {/* Accent top ribbon representing school palette */}
-      <div className="h-[3px] w-full flex" aria-hidden="true">
+      <div className="h-1 w-full flex" aria-hidden="true">
         <span className="flex-1 bg-[#1D4ED8]" />
         <span className="flex-1 bg-[#0EA5E9]" />
         <span className="flex-1 bg-[#7C3AED]" />
@@ -63,14 +63,14 @@ export function PublicHeader() {
         {/* Zone 2: 5 concise single-line nav links */}
         <nav
           aria-label="Navigasi utama"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
+          className="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600"
         >
           {navItems.map((item) =>
             item.href ? (
               <Link
                 key={item.label}
                 to={item.href}
-                className="whitespace-nowrap shrink-0 transition-colors hover:text-[#1D4ED8] hover:underline underline-offset-8 decoration-2 decoration-[#FACC15]"
+                className="whitespace-nowrap shrink-0 transition-colors hover:text-[#7C3AED] hover:underline underline-offset-8 decoration-2 decoration-[#FACC15]"
               >
                 {item.label}
               </Link>
@@ -79,7 +79,7 @@ export function PublicHeader() {
                 key={item.label}
                 type="button"
                 onClick={() => handleSectionJump(item.sectionId!)}
-                className="whitespace-nowrap shrink-0 transition-colors hover:text-[#1D4ED8] hover:underline underline-offset-8 decoration-2 decoration-[#FACC15] cursor-pointer"
+                className="whitespace-nowrap shrink-0 transition-colors hover:text-[#1D4ED8] hover:underline underline-offset-8 decoration-2 decoration-[#F43F5E] cursor-pointer"
               >
                 {item.label}
               </button>
@@ -91,7 +91,7 @@ export function PublicHeader() {
         <div className="hidden md:flex items-center shrink-0">
           <Link
             to={authReady ? targetHref : '/login'}
-            className="whitespace-nowrap shrink-0 rounded-lg bg-[#0B2545] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+            className="whitespace-nowrap shrink-0 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#7C3AED] px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-[#1D4ED8]/20 transition-all hover:-translate-y-0.5 hover:shadow-lg"
           >
             {actionLabel}
           </Link>

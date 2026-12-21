@@ -16,7 +16,7 @@ import type {
   FirestoreArticle,
   FirestoreCategory,
 } from '@/src/types/settings';
-import { DEMO_CATEGORIES } from '@/src/utils/demoContent';
+import { DEFAULT_CATEGORY_OPTIONS } from '@/src/utils/defaultAssets';
 import { formatIndonesianDateTime } from '@/src/utils/validation';
 
 interface AdminArticlesTabProps {
@@ -50,7 +50,7 @@ export function AdminArticlesTab({
   const categoryOptions =
     categories.length > 0
       ? categories.map((c) => ({ slug: c.slug, name: c.name }))
-      : DEMO_CATEGORIES.map((c) => ({ slug: c.slug, name: c.name }));
+      : DEFAULT_CATEGORY_OPTIONS;
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -172,7 +172,7 @@ export function AdminArticlesTab({
           </h3>
           <p className="mt-1 text-sm text-slate-600">
             Artikel berstatus <strong>Terbit</strong> langsung muncul di halaman utama
-            menggantikan kartu pratinjau DEMO.
+            Mading Digital untuk seluruh pembaca.
           </p>
         </div>
 
@@ -414,9 +414,8 @@ export function AdminArticlesTab({
         </div>
       ) : articles.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/50 py-12 px-6 text-center text-sm text-slate-600">
-          Belum ada artikel tersimpan di Firestore. Saat kosong, beranda menampilkan
-          pratinjau visual berlabel <strong>DEMO</strong>. Klik{' '}
-          <strong>Tulis Artikel Baru</strong> untuk menerbitkan artikel nyata pertama.
+          Belum ada artikel tersimpan. Klik <strong>Tulis Artikel Baru</strong> untuk
+          menerbitkan tulisan atau karya pertama sekolah.
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-200">

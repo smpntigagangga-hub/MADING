@@ -19,7 +19,16 @@ export function PublicFooter() {
   };
 
   return (
-    <footer className="bg-[#0B2545] text-slate-200">
+    <footer className="bg-gradient-to-br from-[#0B2545] via-[#133B6B] to-[#312E81] text-slate-100">
+      <div className="flex h-1.5 w-full" aria-hidden="true">
+        <span className="flex-1 bg-[#F43F5E]" />
+        <span className="flex-1 bg-[#F97316]" />
+        <span className="flex-1 bg-[#FACC15]" />
+        <span className="flex-1 bg-[#10B981]" />
+        <span className="flex-1 bg-[#0EA5E9]" />
+        <span className="flex-1 bg-[#1D4ED8]" />
+        <span className="flex-1 bg-[#7C3AED]" />
+      </div>
       <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="md:col-span-5">

@@ -4,7 +4,7 @@ import { BrandMark } from '@/src/components/BrandMark';
 import { extractFriendlyFirestoreMessage } from '@/src/services/firestoreError';
 import { saveAppSettings, uploadAppLogo, uploadBrandingImage } from '@/src/services/settingsService';
 import type { AppSettingsInput } from '@/src/types/settings';
-import { DEMO_HERO_IMAGE } from '@/src/utils/demoContent';
+import { DEFAULT_HERO_IMAGE } from '@/src/utils/defaultAssets';
 import { normalizeImageUrl } from '@/src/utils/validation';
 
 interface AdminBrandingTabProps {
@@ -212,7 +212,7 @@ export function AdminBrandingTab({
         </h3>
         <div className="mt-4 flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:flex-row sm:items-center">
           <img
-            src={normalizeImageUrl(form.heroImageUrl) || DEMO_HERO_IMAGE}
+            src={normalizeImageUrl(form.heroImageUrl) || DEFAULT_HERO_IMAGE}
             alt="Pratinjau gambar hero"
             referrerPolicy="no-referrer"
             className="h-24 w-40 rounded-lg object-cover ring-1 ring-slate-200 shrink-0"

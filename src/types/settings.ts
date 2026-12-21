@@ -83,7 +83,7 @@ export const DEFAULT_APP_SETTINGS: AppSettingsInput = {
     'Mading Digital SMPN 3 Gangga adalah ruang kreativitas, informasi, dan inspirasi sekolah yang mempertemukan karya tulis, seni, sains, dan prestasi peserta didik.',
   copyrightText: '© 2026 SMPN 3 Gangga. Seluruh hak cipta dilindungi.',
   registrationOpen: true,
-  showDemoNotice: true,
+  showDemoNotice: false,
   showFeaturedSection: true,
   showCategoriesSection: true,
   showLatestSection: true,

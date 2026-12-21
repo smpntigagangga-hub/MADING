@@ -134,7 +134,6 @@ export function AdminFeaturesTab({
     key: keyof Pick<
       AppSettingsInput,
       | 'registrationOpen'
-      | 'showDemoNotice'
       | 'showFeaturedSection'
       | 'showCategoriesSection'
       | 'showLatestSection'
@@ -147,11 +146,6 @@ export function AdminFeaturesTab({
       key: 'registrationOpen',
       title: 'Buka Pendaftaran Pengguna Baru',
       desc: 'Jika dimatikan, formulir registrasi ditutup sementara dan tombol Daftar disembunyikan.',
-    },
-    {
-      key: 'showDemoNotice',
-      title: 'Tampilkan Pita Informasi Label DEMO',
-      desc: 'Menampilkan pita keterangan pratinjau visual di bawah hero saat artikel nyata belum diisi.',
     },
     {
       key: 'showFeaturedSection',

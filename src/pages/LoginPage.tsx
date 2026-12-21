@@ -10,7 +10,7 @@ import {
   sendPasswordReset,
 } from '@/src/services/authService';
 import { checkIsInAdminsCollection } from '@/src/services/userService';
-import { DEMO_HERO_IMAGE } from '@/src/utils/demoContent';
+import { DEFAULT_HERO_IMAGE } from '@/src/utils/defaultAssets';
 import { resolvePostLoginDestination, TRUSTED_OWNER_EMAIL } from '@/src/utils/roleHelpers';
 import { validateEmail } from '@/src/utils/validation';
 
@@ -134,9 +134,9 @@ export function LoginPage() {
       <main className="flex-1 flex items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
         <div className="grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:grid-cols-12">
           {/* Editorial visual side panel */}
-          <div className="relative hidden flex-col justify-between bg-[#0B2545] p-10 text-white lg:col-span-5 lg:flex">
+          <div className="relative hidden flex-col justify-between bg-gradient-to-br from-[#0B2545] via-[#1D4ED8] to-[#7C3AED] p-10 text-white lg:col-span-5 lg:flex">
             <img
-              src={DEMO_HERO_IMAGE}
+              src={DEFAULT_HERO_IMAGE}
               alt="Suasana kreatif Mading Digital SMPN 3 Gangga"
               referrerPolicy="no-referrer"
               className="absolute inset-0 h-full w-full object-cover opacity-25"
