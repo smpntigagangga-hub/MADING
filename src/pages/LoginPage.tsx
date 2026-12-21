@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { BrandMark } from '@/src/components/BrandMark';
@@ -29,6 +29,27 @@ export function LoginPage() {
   const [resetEmail, setResetEmail] = useState('');
   const [resetLoading, setResetLoading] = useState(false);
   const [resetFeedback, setResetFeedback] = useState<string | null>(null);
+  const [unlocked, setUnlocked] = useState({
+    email: false,
+    password: false,
+    resetEmail: false,
+  });
+
+  useEffect(() => {
+    setEmail('');
+    setPassword('');
+    setResetEmail('');
+  }, []);
+
+  const unlockField = (
+    field: 'email' | 'password' | 'resetEmail',
+    inputEl: HTMLInputElement
+  ) => {
+    if (inputEl.readOnly) {
+      inputEl.readOnly = false;
+    }
+    setUnlocked((prev) => (prev[field] ? prev : { ...prev, [field]: true }));
+  };
 
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
@@ -190,18 +211,31 @@ export function LoginPage() {
             )}
 
             {!resetMode ? (
-              <form onSubmit={handleLogin} className="mt-6 space-y-5" noValidate>
+              <form onSubmit={handleLogin} autoComplete="off" className="mt-6 space-y-5" noValidate>
                 <div>
                   <label
-                    htmlFor="login-email"
+                    htmlFor="mading-auth-contact"
                     className="block text-sm font-medium text-[#0B2545]"
                   >
                     Alamat Email
                   </label>
                   <input
-                    id="login-email"
-                    type="email"
-                    autoComplete="email"
+                    id="mading-auth-contact"
+                    name="mading-auth-contact"
+                    type="text"
+                    inputMode="email"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    autoComplete="off"
+                    data-lpignore="true"
+                    data-1p-ignore="true"
+                    data-bwignore="true"
+                    data-form-type="other"
+                    readOnly={!unlocked.email}
+                    onPointerDown={(e) => unlockField('email', e.currentTarget)}
+                    onTouchStart={(e) => unlockField('email', e.currentTarget)}
+                    onFocus={(e) => unlockField('email', e.currentTarget)}
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -213,7 +247,7 @@ export function LoginPage() {
                 <div>
                   <div className="flex items-center justify-between">
                     <label
-                      htmlFor="login-password"
+                      htmlFor="mading-auth-key"
                       className="block text-sm font-medium text-[#0B2545]"
                     >
                       Password
@@ -233,9 +267,21 @@ export function LoginPage() {
                   </div>
                   <div className="relative mt-1.5">
                     <input
-                      id="login-password"
-                      type={showPassword ? 'text' : 'password'}
-                      autoComplete="current-password"
+                      id="mading-auth-key"
+                      name="mading-auth-key"
+                      type={showPassword || password.length === 0 ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      data-lpignore="true"
+                      data-1p-ignore="true"
+                      data-bwignore="true"
+                      data-form-type="other"
+                      readOnly={!unlocked.password}
+                      onPointerDown={(e) => unlockField('password', e.currentTarget)}
+                      onTouchStart={(e) => unlockField('password', e.currentTarget)}
+                      onFocus={(e) => unlockField('password', e.currentTarget)}
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -306,18 +352,31 @@ export function LoginPage() {
                 </button>
               </form>
             ) : (
-              <form onSubmit={handleResetPassword} className="mt-6 space-y-5" noValidate>
+              <form onSubmit={handleResetPassword} autoComplete="off" className="mt-6 space-y-5" noValidate>
                 <div>
                   <label
-                    htmlFor="reset-email"
+                    htmlFor="mading-recovery-contact"
                     className="block text-sm font-medium text-[#0B2545]"
                   >
                     Email Terdaftar
                   </label>
                   <input
-                    id="reset-email"
-                    type="email"
-                    autoComplete="email"
+                    id="mading-recovery-contact"
+                    name="mading-recovery-contact"
+                    type="text"
+                    inputMode="email"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    autoComplete="off"
+                    data-lpignore="true"
+                    data-1p-ignore="true"
+                    data-bwignore="true"
+                    data-form-type="other"
+                    readOnly={!unlocked.resetEmail}
+                    onPointerDown={(e) => unlockField('resetEmail', e.currentTarget)}
+                    onTouchStart={(e) => unlockField('resetEmail', e.currentTarget)}
+                    onFocus={(e) => unlockField('resetEmail', e.currentTarget)}
                     required
                     value={resetEmail}
                     onChange={(e) => setResetEmail(e.target.value)}
