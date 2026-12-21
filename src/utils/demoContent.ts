@@ -1,6 +1,11 @@
 import type { DemoArticle, DemoCategory } from '@/src/types/content';
+import heroMadingImg from '@/src/assets/images/hero_mading_campus_1797852478177.jpg';
+import scienceClubImg from '@/src/assets/images/article_science_club_1797852478050.jpg';
+import artCultureImg from '@/src/assets/images/article_art_culture_1797852476867.jpg';
+import literacyCornerImg from '@/src/assets/images/article_literacy_corner_1797852477535.jpg';
+import sportAchievementImg from '@/src/assets/images/article_sport_achievement_1797852480025.jpg';
 
-export const DEMO_HERO_IMAGE = '/src/assets/images/hero_mading_campus_1797852478177.jpg';
+export const DEMO_HERO_IMAGE = heroMadingImg;
 
 export const DEMO_CATEGORIES: DemoCategory[] = [
   {
@@ -77,7 +82,7 @@ export const DEMO_ARTICLES: DemoArticle[] = [
     authorClass: 'VIII-A',
     publishedLabel: 'Pratinjau DEMO · 14 Des 2026',
     readTimeLabel: '4 mnt baca',
-    imageUrl: '/src/assets/images/article_science_club_1797852478050.jpg',
+    imageUrl: scienceClubImg,
     imageAlt: 'Siswa SMP menguji prototipe robotika tenaga surya di meja laboratorium sekolah',
     featured: true,
     accentColor: 'sky',
@@ -93,7 +98,7 @@ export const DEMO_ARTICLES: DemoArticle[] = [
     authorClass: 'IX-B',
     publishedLabel: 'Pratinjau DEMO · 12 Des 2026',
     readTimeLabel: '3 mnt baca',
-    imageUrl: '/src/assets/images/article_art_culture_1797852476867.jpg',
+    imageUrl: artCultureImg,
     imageAlt: 'Lukisan cat air siswa dan kain tenun motif geometris di studio seni sekolah',
     featured: true,
     accentColor: 'coral',
@@ -109,7 +114,7 @@ export const DEMO_ARTICLES: DemoArticle[] = [
     authorClass: 'VII-C',
     publishedLabel: 'Pratinjau DEMO · 10 Des 2026',
     readTimeLabel: '5 mnt baca',
-    imageUrl: '/src/assets/images/article_literacy_corner_1797852477535.jpg',
+    imageUrl: literacyCornerImg,
     imageAlt: 'Siswa membaca buku dan mencatat bersama di sudut baca perpustakaan',
     featured: true,
     accentColor: 'purple',
@@ -125,7 +130,7 @@ export const DEMO_ARTICLES: DemoArticle[] = [
     authorClass: 'IX-A',
     publishedLabel: 'Pratinjau DEMO · 08 Des 2026',
     readTimeLabel: '3 mnt baca',
-    imageUrl: '/src/assets/images/article_sport_achievement_1797852480025.jpg',
+    imageUrl: sportAchievementImg,
     imageAlt: 'Tim olahraga siswa SMP merayakan kebersamaan di lapangan hijau pagi hari',
     featured: false,
     accentColor: 'orange',

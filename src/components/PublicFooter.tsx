@@ -1,9 +1,22 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAppSettings } from '@/src/hooks/useAppSettings';
 import { BrandMark } from './BrandMark';
 
 export function PublicFooter() {
   const { settings } = useAppSettings();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const jumpTo = (sectionId: string) => {
+    if (location.pathname === '/') {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    navigate('/');
+    setTimeout(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  };
 
   return (
     <footer className="bg-[#0B2545] text-slate-200">
@@ -23,19 +36,31 @@ export function PublicFooter() {
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
               <li>
-                <a href="/#unggulan" className="hover:text-[#FACC15] transition-colors">
+                <button
+                  type="button"
+                  onClick={() => jumpTo('unggulan')}
+                  className="hover:text-[#FACC15] transition-colors cursor-pointer"
+                >
                   Artikel Unggulan
-                </a>
+                </button>
               </li>
               <li>
-                <a href="/#kategori" className="hover:text-[#FACC15] transition-colors">
+                <button
+                  type="button"
+                  onClick={() => jumpTo('kategori')}
+                  className="hover:text-[#FACC15] transition-colors cursor-pointer"
+                >
                   Kategori Rubrik
-                </a>
+                </button>
               </li>
               <li>
-                <a href="/#terbaru" className="hover:text-[#FACC15] transition-colors">
+                <button
+                  type="button"
+                  onClick={() => jumpTo('terbaru')}
+                  className="hover:text-[#FACC15] transition-colors cursor-pointer"
+                >
                   Artikel Terbaru
-                </a>
+                </button>
               </li>
             </ul>
           </div>

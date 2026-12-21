@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useAuth } from '@/src/hooks/useAuth';
 import { resolvePostLoginDestination } from '@/src/utils/roleHelpers';
@@ -9,6 +9,7 @@ export function PublicHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user, profile, isTrustedAdmin, authReady } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const isHome = location.pathname === '/';
 
   const targetHref = user
@@ -20,12 +21,24 @@ export function PublicHeader() {
       : 'Status Akun'
     : 'Masuk';
 
-  const navItems = [
-    { label: 'Beranda', href: isHome ? '#beranda' : '/' },
-    { label: 'Unggulan', href: isHome ? '#unggulan' : '/#unggulan' },
-    { label: 'Kategori', href: isHome ? '#kategori' : '/#kategori' },
-    { label: 'Terbaru', href: isHome ? '#terbaru' : '/#terbaru' },
-    { label: 'Daftar', href: '/register', isRoute: true },
+  const handleSectionJump = (sectionId: string) => {
+    setMobileOpen(false);
+    if (isHome) {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    navigate('/');
+    setTimeout(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  };
+
+  const navItems: { label: string; sectionId?: string; href?: string }[] = [
+    { label: 'Beranda', sectionId: 'beranda' },
+    { label: 'Unggulan', sectionId: 'unggulan' },
+    { label: 'Kategori', sectionId: 'kategori' },
+    { label: 'Terbaru', sectionId: 'terbaru' },
+    { label: 'Daftar', href: '/register' },
   ];
 
   return (
@@ -53,7 +66,7 @@ export function PublicHeader() {
           className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
         >
           {navItems.map((item) =>
-            item.isRoute ? (
+            item.href ? (
               <Link
                 key={item.label}
                 to={item.href}
@@ -62,13 +75,14 @@ export function PublicHeader() {
                 {item.label}
               </Link>
             ) : (
-              <a
+              <button
                 key={item.label}
-                href={item.href}
-                className="whitespace-nowrap shrink-0 transition-colors hover:text-[#1D4ED8] hover:underline underline-offset-8 decoration-2 decoration-[#FACC15]"
+                type="button"
+                onClick={() => handleSectionJump(item.sectionId!)}
+                className="whitespace-nowrap shrink-0 transition-colors hover:text-[#1D4ED8] hover:underline underline-offset-8 decoration-2 decoration-[#FACC15] cursor-pointer"
               >
                 {item.label}
-              </a>
+              </button>
             )
           )}
         </nav>
@@ -100,7 +114,7 @@ export function PublicHeader() {
         <div className="border-t border-slate-200 bg-white px-4 pb-5 pt-3 md:hidden">
           <nav aria-label="Navigasi seluler" className="flex flex-col gap-1">
             {navItems.map((item) =>
-              item.isRoute ? (
+              item.href ? (
                 <Link
                   key={item.label}
                   to={item.href}
@@ -110,14 +124,14 @@ export function PublicHeader() {
                   {item.label}
                 </Link>
               ) : (
-                <a
+                <button
                   key={item.label}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8]"
+                  type="button"
+                  onClick={() => handleSectionJump(item.sectionId!)}
+                  className="rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8] cursor-pointer"
                 >
                   {item.label}
-                </a>
+                </button>
               )
             )}
             <Link

@@ -229,13 +229,19 @@ export function HomePage() {
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 {(settings.showFeaturedSection || settings.showLatestSection) && (
-                  <a
-                    href={settings.showFeaturedSection ? '#unggulan' : '#terbaru'}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#1D4ED8] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0B2545] whitespace-nowrap"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const targetId = settings.showFeaturedSection ? 'unggulan' : 'terbaru';
+                      document
+                        .getElementById(targetId)
+                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }}
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#1D4ED8] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0B2545] whitespace-nowrap cursor-pointer"
                   >
                     Jelajahi Karya
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
+                  </button>
                 )}
                 {settings.registrationOpen && (
                   <Link
