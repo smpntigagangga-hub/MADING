@@ -190,18 +190,19 @@ export function RegisterPage() {
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label
-                  htmlFor="reg-fullname"
+                  htmlFor="mading-field-fullname"
                   className="block text-sm font-medium text-[#0B2545]"
                 >
                   Nama Lengkap <span className="text-[#F43F5E]">*</span>
                 </label>
                 <input
-                  id="reg-fullname"
-                  name="mading_reg_fullname"
+                  id="mading-field-fullname"
+                  name="mading-field-fullname"
                   type="text"
                   autoComplete="off"
                   data-lpignore="true"
                   data-1p-ignore="true"
+                  data-bwignore="true"
                   data-form-type="other"
                   required
                   maxLength={FIELD_LIMITS.fullName.max}
@@ -214,18 +215,23 @@ export function RegisterPage() {
 
               <div>
                 <label
-                  htmlFor="reg-email"
+                  htmlFor="mading-field-contact"
                   className="block text-sm font-medium text-[#0B2545]"
                 >
                   Alamat Email <span className="text-[#F43F5E]">*</span>
                 </label>
                 <input
-                  id="reg-email"
-                  name="mading_reg_email"
-                  type="email"
+                  id="mading-field-contact"
+                  name="mading-field-contact"
+                  type="text"
+                  inputMode="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   autoComplete="off"
                   data-lpignore="true"
                   data-1p-ignore="true"
+                  data-bwignore="true"
                   data-form-type="other"
                   readOnly={!unlocked.email}
                   onPointerDown={(e) => unlockField('email', e.currentTarget)}
@@ -242,18 +248,22 @@ export function RegisterPage() {
 
               <div>
                 <label
-                  htmlFor="reg-username"
+                  htmlFor="mading-field-handle"
                   className="block text-sm font-medium text-[#0B2545]"
                 >
                   Username <span className="text-[#F43F5E]">*</span>
                 </label>
                 <input
-                  id="reg-username"
-                  name="mading_reg_username"
+                  id="mading-field-handle"
+                  name="mading-field-handle"
                   type="text"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   autoComplete="off"
                   data-lpignore="true"
                   data-1p-ignore="true"
+                  data-bwignore="true"
                   data-form-type="other"
                   readOnly={!unlocked.username}
                   onPointerDown={(e) => unlockField('username', e.currentTarget)}
@@ -273,19 +283,23 @@ export function RegisterPage() {
 
               <div>
                 <label
-                  htmlFor="reg-password"
+                  htmlFor="mading-field-key-a"
                   className="block text-sm font-medium text-[#0B2545]"
                 >
                   Password <span className="text-[#F43F5E]">*</span>
                 </label>
                 <div className="relative mt-1.5">
                   <input
-                    id="reg-password"
-                    name="mading_reg_password"
-                    type={showPassword ? 'text' : 'password'}
+                    id="mading-field-key-a"
+                    name="mading-field-key-a"
+                    type={showPassword || password.length === 0 ? 'text' : 'password'}
                     autoComplete="new-password"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     data-lpignore="true"
                     data-1p-ignore="true"
+                    data-bwignore="true"
                     data-form-type="other"
                     readOnly={!unlocked.password}
                     onPointerDown={(e) => unlockField('password', e.currentTarget)}
@@ -310,19 +324,23 @@ export function RegisterPage() {
 
               <div>
                 <label
-                  htmlFor="reg-confirm"
+                  htmlFor="mading-field-key-b"
                   className="block text-sm font-medium text-[#0B2545]"
                 >
                   Konfirmasi Password <span className="text-[#F43F5E]">*</span>
                 </label>
                 <div className="relative mt-1.5">
                   <input
-                    id="reg-confirm"
-                    name="mading_reg_confirm"
-                    type={showConfirm ? 'text' : 'password'}
+                    id="mading-field-key-b"
+                    name="mading-field-key-b"
+                    type={showConfirm || confirmPassword.length === 0 ? 'text' : 'password'}
                     autoComplete="new-password"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     data-lpignore="true"
                     data-1p-ignore="true"
+                    data-bwignore="true"
                     data-form-type="other"
                     readOnly={!unlocked.confirm}
                     onPointerDown={(e) => unlockField('confirm', e.currentTarget)}
